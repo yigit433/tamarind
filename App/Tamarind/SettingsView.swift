@@ -3,6 +3,7 @@ import TamarindApp
 
 struct SettingsView: View {
     let session: CleanupSession
+    let launchAtLogin: LaunchAtLogin
     @Bindable var updater: Updater
     @State private var isPickingFolder = false
     @AppStorage(PreferenceKey.showsMenuBarIcon) private var showsMenuBarIcon = true
@@ -10,6 +11,13 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("General") {
+                Toggle("Open at login", isOn: Binding(get: { launchAtLogin.isOn }, set: launchAtLogin.set))
+                if launchAtLogin.status == .needsApproval {
+                    settingsHint("Allow Tamarind in System Settings under Login Items.", pane: .loginItems)
+                }
+                if let message = launchAtLogin.errorMessage {
+                    Text(verbatim: message).font(.callout).foregroundStyle(.red)
+                }
                 Toggle("Show in menu bar", isOn: $showsMenuBarIcon)
             }
 
@@ -36,10 +44,28 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 460)
         .frame(minHeight: 300)
+        .onAppear(perform: launchAtLogin.refresh)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            launchAtLogin.refresh()
+        }
         .fileImporter(
             isPresented: $isPickingFolder, allowedContentTypes: [.folder], allowsMultipleSelection: true
         ) { result in
             if let urls = try? result.get() { session.addProjectFolders(urls) }
         }
     }
+
+    private func settingsHint(_ message: LocalizedStringKey, pane: SettingsPane) -> some View {
+        LabeledContent {
+            Button("Open System Settings") { NSWorkspace.shared.open(pane.url) }
+        } label: {
+            Text(message).font(.callout).foregroundStyle(.orange)
+        }
+    }
+}
+
+private enum SettingsPane: String {
+    case loginItems = "com.apple.LoginItems-Settings.extension"
+
+    var url: URL { URL(string: "x-apple.systempreferences:\(rawValue)")! }
 }

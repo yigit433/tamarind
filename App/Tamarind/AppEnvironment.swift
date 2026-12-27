@@ -19,6 +19,11 @@ enum AppEnvironment {
     }
 
     @MainActor
+    static func makeLaunchAtLogin() -> LaunchAtLogin {
+        LaunchAtLogin(item: MainAppLoginItem())
+    }
+
+    @MainActor
     static func makeControls() -> ControlPanel {
         ControlPanel(
             darkMode: DarkModeControl(),

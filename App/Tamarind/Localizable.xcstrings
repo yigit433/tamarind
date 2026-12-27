@@ -246,6 +246,41 @@
         }
       }
     },
+    "Allow Tamarind in System Settings under Login Items.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Tamarind in System Settings under Login Items."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Ayarları'nda Giriş Öğeleri bölümünden Tamarind'e izin ver."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Ayarlarında Giriş Elementləri bölməsində Tamarind-ə icazə verin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite Tamarind en Ajustes del Sistema, en Ítems de inicio."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lejo Tamarind te Cilësimet e Sistemit, nën Artikujt e hyrjes."
+          }
+        }
+      }
+    },
     "Allow Tamarind under Privacy & Security → Accessibility, then try again.": {
       "extractionState": "manual",
       "localizations": {
@@ -3532,6 +3567,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hap Tamarind"
+          }
+        }
+      }
+    },
+    "Open at login": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open at login"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişte aç"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişdə aç"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir al iniciar sesión"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hap në hyrje"
           }
         }
       }

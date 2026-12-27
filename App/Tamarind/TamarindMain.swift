@@ -7,6 +7,7 @@ struct TamarindMain: App {
     @AppStorage(PreferenceKey.showsMenuBarIcon) private var showsMenuBarIcon = true
     @State private var session: CleanupSession
     @State private var controls: ControlPanel
+    @State private var launchAtLogin = AppEnvironment.makeLaunchAtLogin()
     @State private var updater = Updater()
     private let lockOverlay: LockOverlay
 
@@ -39,7 +40,7 @@ struct TamarindMain: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(session: session, updater: updater)
+            SettingsView(session: session, launchAtLogin: launchAtLogin, updater: updater)
         }
     }
 }

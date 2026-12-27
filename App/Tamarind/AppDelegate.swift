@@ -5,6 +5,17 @@ import TamarindApp
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var session: CleanupSession?
 
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        if Self.isOpenedAtLogin { MainWindow.close() }
+    }
+
+    /// Whether macOS opened the app as a login item, when only the menu bar icon should appear.
+    private static var isOpenedAtLogin: Bool {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        return event?.eventID == kAEOpenApplication
+            && event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+    }
+
     /// The menu bar shortcuts and the keep-awake timer outlive the window.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
