@@ -1,54 +1,52 @@
 #!/bin/zsh
-# Builds, signs, notarizes and packages a release into build/release.
-# Usage: TEAM_ID=ABCDE12345 NOTARY_PROFILE=tamarind scripts/release.sh
+# Builds, signs and packages a release into build/release/VERSION.
+#
+#   scripts/release.sh                          signs with Apple Development, not notarized
+#   NOTARY_PROFILE=tamarind scripts/release.sh  signs with Developer ID and notarizes
+#
+# The team comes from TEAM_ID or App/Config/Local.xcconfig. Never release ad hoc signed builds:
+# users would lose the Accessibility and Automation access they granted with every update.
 set -euo pipefail
 cd "${0:A:h}/.."
 
-: "${TEAM_ID:?Set TEAM_ID to your Apple Developer team}"
-: "${NOTARY_PROFILE:?Set NOTARY_PROFILE to a profile saved with 'xcrun notarytool store-credentials'}"
-
 fail() { print -u2 "error: $1"; exit 1; }
-
-security find-identity -v -p codesigning | grep -q "Developer ID Application.*($TEAM_ID)" \
-    || fail "No Developer ID Application certificate for team $TEAM_ID in the keychain"
 
 settings=$(xcodebuild -project App/Tamarind.xcodeproj -scheme Tamarind -configuration Release -showBuildSettings 2>/dev/null)
 setting() { print -r -- "$settings" | sed -n "s/^ *$1 = //p" | head -1; }
 version=$(setting MARKETING_VERSION)
+team=${TEAM_ID:-$(setting DEVELOPMENT_TEAM)}
+[[ -n "$team" ]] || fail "Set TEAM_ID to your Apple Developer team"
 [[ -n "$(setting SPARKLE_PUBLIC_KEY)" ]] \
     || fail "SPARKLE_PUBLIC_KEY is empty in App/Config/Tamarind.xcconfig; this release could never update itself"
 
-work=build/work
-out=build/release
-[[ ! -e "$out/Tamarind-$version.zip" ]] || fail "$out/Tamarind-$version.zip already exists; raise the version"
-mkdir -p "$work" "$out"
+if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+    identity="Developer ID Application" hardened=YES
+else
+    identity="Apple Development" hardened=NO
+fi
 
-cat > "$work/export.plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-<key>method</key><string>developer-id</string>
-<key>signingStyle</key><string>manual</string>
-<key>signingCertificate</key><string>Developer ID Application</string>
-<key>teamID</key><string>$TEAM_ID</string>
-</dict></plist>
-PLIST
+out=build/release/$version
+[[ ! -e "$out" ]] || fail "$out already exists; raise the version"
+work=$(mktemp -d)
 
 xcodebuild archive -quiet -project App/Tamarind.xcodeproj -scheme Tamarind \
     -destination 'generic/platform=macOS' -derivedDataPath "$work/derived" -archivePath "$work/Tamarind.xcarchive" \
-    CODE_SIGN_IDENTITY="Developer ID Application" DEVELOPMENT_TEAM="$TEAM_ID"
-xcodebuild -exportArchive -quiet -archivePath "$work/Tamarind.xcarchive" \
-    -exportPath "$work/export" -exportOptionsPlist "$work/export.plist"
+    CODE_SIGN_IDENTITY="$identity" DEVELOPMENT_TEAM="$team" ENABLE_HARDENED_RUNTIME=$hardened \
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS=--timestamp
 
-app="$work/export/Tamarind.app"
+app="$work/Tamarind.xcarchive/Products/Applications/Tamarind.app"
 codesign --verify --deep --strict "$app"
-ditto -c -k --keepParent "$app" "$work/notarize.zip"
-xcrun notarytool submit "$work/notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait
-xcrun stapler staple "$app"
-spctl --assess --type execute --verbose "$app"
 
+if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+    ditto -c -k --keepParent "$app" "$work/notarize.zip"
+    xcrun notarytool submit "$work/notarize.zip" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$app"
+    spctl --assess --type execute --verbose "$app"
+fi
+
+mkdir -p "$out"
 ditto -c -k --keepParent "$app" "$out/Tamarind-$version.zip"
-"$work/derived/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast" \
+"$work/derived/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast" --account tamarind-updates \
     --download-url-prefix "https://github.com/yigit433/tamarind/releases/download/v$version/" "$out"
 
-print "Upload to the GitHub release v$version: $out/Tamarind-$version.zip and $out/appcast.xml"
+print "Publish with: gh release create v$version $out/* --title 'Tamarind $version'"
