@@ -11,6 +11,8 @@ public struct PlannedCleanup: Sendable, Equatable {
 
     /// The project changed within the planner's activity window.
     public let isRecentlyActive: Bool
+    /// The project has not changed for longer than the planner's forgotten age.
+    public let isForgotten: Bool
 
     public var isSelectedByDefault: Bool {
         inUseBy.isEmpty && !isRecentlyActive && !target.requiresExplicitChoice

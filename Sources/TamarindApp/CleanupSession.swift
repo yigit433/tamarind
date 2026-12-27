@@ -86,8 +86,13 @@ public final class CleanupSession {
     }
 
     public func setSelected(_ isSelected: Bool, id: CleanupTarget.ID) {
-        guard phase == .ready, items.contains(where: { $0.target.id == id }) else { return }
-        if isSelected { selection.insert(id) } else { selection.remove(id) }
+        setSelected(isSelected, ids: [id])
+    }
+
+    public func setSelected(_ isSelected: Bool, ids: Set<CleanupTarget.ID>) {
+        guard phase == .ready else { return }
+        let known = ids.intersection(items.map(\.target.id))
+        if isSelected { selection.formUnion(known) } else { selection.subtract(known) }
     }
 
     /// Cleans exactly the given items, which must be selected. The caller must have shown them and asked first.

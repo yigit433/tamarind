@@ -11,23 +11,27 @@ public final class CleanupPlanner: Sendable {
     private let processes: any ProcessListing
     private let commandRunner: any CommandRunning
     private let activityWindow: TimeInterval
+    private let forgottenAge: TimeInterval
 
     public init(
         policy: any SafetyPolicy,
         fileSystem: any FileSystem,
         processes: any ProcessListing,
         commandRunner: any CommandRunning,
-        activityWindow: TimeInterval = 14 * 24 * 60 * 60
+        activityWindow: TimeInterval = 14 * 24 * 60 * 60,
+        forgottenAge: TimeInterval = 90 * 24 * 60 * 60
     ) {
         self.policy = policy
         self.fileSystem = fileSystem
         self.processes = processes
         self.commandRunner = commandRunner
         self.activityWindow = activityWindow
+        self.forgottenAge = forgottenAge
     }
 
     public func makePlan(from report: ScanReport) async -> CleanupPlan {
         let activeSince = Date(timeIntervalSinceNow: -activityWindow)
+        let forgottenBefore = Date(timeIntervalSinceNow: -forgottenAge)
         let running = processes.runningProcessNames()
         var items: [PlannedCleanup] = []
         var rejected: [RejectedCleanup] = []
@@ -44,7 +48,8 @@ public final class CleanupPlanner: Sendable {
                     identity: try item.target.url.map(fileSystem.identity),
                     method: effectiveMethod(for: item.target),
                     inUseBy: item.target.processNames.intersection(running),
-                    isRecentlyActive: item.target.lastActivity.map { $0 > activeSince } ?? false
+                    isRecentlyActive: item.target.lastActivity.map { $0 > activeSince } ?? false,
+                    isForgotten: item.target.lastActivity.map { $0 < forgottenBefore } ?? false
                 ))
             } catch {
                 let reason = RejectionReason.unreadable(String(describing: error))

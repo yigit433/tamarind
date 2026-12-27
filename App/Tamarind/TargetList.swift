@@ -6,6 +6,7 @@ struct TargetList: View {
     let session: CleanupSession
     let section: TargetSection
     let items: [PlannedCleanup]
+    @Binding var showsForgottenOnly: Bool
     let addFolder: () -> Void
 
     private var rejected: [RejectedCleanup] {
@@ -31,6 +32,8 @@ struct TargetList: View {
             } actions: {
                 Button("Scan Again", action: session.scan)
             }
+        } else if section == .projects {
+            projects
         } else if items.isEmpty, rejected.isEmpty, issues.isEmpty {
             ContentUnavailableView("Nothing to clean here", systemImage: "checkmark.circle")
         } else {
@@ -38,10 +41,43 @@ struct TargetList: View {
         }
     }
 
+    private var projects: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Picker("Filter", selection: $showsForgottenOnly) {
+                    Text("All").tag(false)
+                    Text("Untouched for 90 days").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                Spacer()
+                if showsForgottenOnly, !items.isEmpty { selectionButton }
+            }
+            .padding(12)
+            Divider()
+            if items.isEmpty, showsForgottenOnly {
+                ContentUnavailableView("No forgotten projects", systemImage: "checkmark.circle")
+            } else if items.isEmpty, rejected.isEmpty, issues.isEmpty {
+                ContentUnavailableView("Nothing to clean here", systemImage: "checkmark.circle")
+            } else {
+                list
+            }
+        }
+    }
+
+    private var selectionButton: some View {
+        let ids = Set(items.map(\.target.id))
+        let isAllSelected = ids.isSubset(of: session.selection)
+        return Button(isAllSelected ? "Deselect All" : "Select All") {
+            session.setSelected(!isAllSelected, ids: ids)
+        }
+    }
+
     private var list: some View {
         List {
             ForEach(items, id: \.target.id) { TargetRow(item: $0, session: session) }
-            if !rejected.isEmpty || !issues.isEmpty {
+            if !showsForgottenOnly, !rejected.isEmpty || !issues.isEmpty {
                 Section("Shown only") {
                     ForEach(rejected, id: \.target.id) { RejectedRow(rejected: $0) }
                     ForEach(issues, id: \.source) { issue in
@@ -62,7 +98,13 @@ private struct TargetRow: View {
             get: { session.selection.contains(item.target.id) },
             set: { session.setSelected($0, id: item.target.id) }
         )) {
-            TargetLabel(target: item.target, bytes: item.usage.allocatedBytes) { note }
+            TargetLabel(target: item.target, bytes: item.usage.allocatedBytes) {
+                note
+                if let lastActivity = item.target.lastActivity, !item.isRecentlyActive {
+                    Text("Last changed \(lastActivity.formatted(.relative(presentation: .named)))")
+                        .foregroundStyle(Color.secondary)
+                }
+            }
         }
         .toggleStyle(.checkbox)
     }

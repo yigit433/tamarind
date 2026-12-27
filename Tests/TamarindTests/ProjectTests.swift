@@ -132,6 +132,18 @@ struct ProjectTests {
         #expect(plan.items.filter(\.isSelectedByDefault).map { relative($0.target) } == ["old/node_modules"])
     }
 
+    @Test func onlyLongUntouchedProjectsAreForgotten() async throws {
+        for (project, days) in [("old", 91.0), ("recent", 89.0)] {
+            try home.write("code/\(project)/package.json")
+            try home.write("code/\(project)/node_modules/x")
+            try age("code/\(project)/package.json", days: days)
+        }
+        try home.write("Library/Caches/pip/wheel")
+        let plan = try await home.plan(roots: [root])
+        #expect(plan.items.count == 3)
+        #expect(plan.items.filter(\.isForgotten).map { relative($0.target) } == ["old/node_modules"])
+    }
+
     @Test func movesTheFolderToTheTrashAndRecordsWhere() async throws {
         try home.write("code/web/package.json")
         try home.write("code/web/node_modules/x")

@@ -79,6 +79,18 @@ struct CleanupSessionTests {
         #expect(!home.exists("Library/Caches/pip/wheel") && home.exists("Library/Caches/CocoaPods/pod"))
     }
 
+    @Test func selectsSeveralItemsAtOnce() async throws {
+        let session = session(Service(home: home))
+        session.setSelected(true, ids: ["pip"])
+        #expect(session.selection.isEmpty)
+        session.scan()
+        try await wait(session, for: .ready)
+        session.setSelected(false, ids: ["pip", "cocoapods"])
+        #expect(session.selection.isEmpty)
+        session.setSelected(true, ids: ["pip", "not-in-plan"])
+        #expect(session.selection == ["pip"])
+    }
+
     @Test func cleaningLeavesSelectedItemsOfOtherPagesAlone() async throws {
         let session = session(Service(home: home))
         session.scan()

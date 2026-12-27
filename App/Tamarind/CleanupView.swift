@@ -8,8 +8,12 @@ struct CleanupView: View {
     let section: TargetSection
     @State private var isConfirming = false
     @State private var isPickingFolder = false
+    @State private var showsForgottenOnly = false
 
-    private var items: [PlannedCleanup] { session.items.filter { section.contains($0.target) } }
+    /// Only what is on screen, so that a hidden item is never cleaned.
+    private var items: [PlannedCleanup] {
+        session.items.filter { section.contains($0.target) && (!showsForgottenOnly || $0.isForgotten) }
+    }
     private var selected: [PlannedCleanup] { items.filter { session.selection.contains($0.target.id) } }
 
     var body: some View {
@@ -43,7 +47,10 @@ struct CleanupView: View {
         case .scanning:
             ProgressView("Scanning…")
         case .ready:
-            TargetList(session: session, section: section, items: items, addFolder: { isPickingFolder = true })
+            TargetList(
+                session: session, section: section, items: items,
+                showsForgottenOnly: $showsForgottenOnly, addFolder: { isPickingFolder = true }
+            )
         case .cleaning(let completed, let total):
             ProgressView(value: Double(completed), total: Double(total)) { Text("Cleaning…") }
                 .frame(maxWidth: 320)
