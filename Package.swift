@@ -20,5 +20,9 @@ let package = Package(
             name: "tamarind-scan",
             dependencies: ["TamarindApp", "TamarindCleaners", "TamarindCore"]
         ),
+        .testTarget(
+            name: "TamarindTests",
+            dependencies: ["TamarindApp", "TamarindCore", "TamarindSystem", "TamarindCleaners"]
+        ),
     ]
 )
