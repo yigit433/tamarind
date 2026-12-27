@@ -8,10 +8,12 @@ let package = Package(
         .library(name: "TamarindCore", targets: ["TamarindCore"]),
         .library(name: "TamarindSystem", targets: ["TamarindSystem"]),
         .library(name: "TamarindCleaners", targets: ["TamarindCleaners"]),
+        .library(name: "TamarindApp", targets: ["TamarindApp"]),
     ],
     targets: [
         .target(name: "TamarindCore"),
         .target(name: "TamarindSystem", dependencies: ["TamarindCore"]),
         .target(name: "TamarindCleaners", dependencies: ["TamarindCore"]),
+        .target(name: "TamarindApp", dependencies: ["TamarindCore", "TamarindSystem", "TamarindCleaners"]),
     ]
 )
