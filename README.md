@@ -23,8 +23,10 @@ Dark mode and emptying the Trash ask for Automation access, keyboard cleaning fo
 ## Cleanup
 
 - **Caches** (npm, Bun, Cargo, Go, Homebrew, Xcode and others) are deleted permanently; the tools recreate them.
-- **Projects** (`node_modules`, `target`, `.next`, `dist`, `.venv`, `Pods`) go to the Trash, and only from folders you add.
+- **Projects** (`node_modules`, `target`, `.next`, `dist`, `.venv`, `Pods`) go to the Trash, and only from folders you add. A filter shows those untouched for 90 days.
 - **Docker** build cache, unused images and stopped containers are removed through the local engine. Volumes are never touched.
+
+When free space drops below a limit you choose, a notification says how much can be cleaned. It needs Tamarind to be running, so Settings can also open it at login.
 
 Every item is checked against a safety policy when planned and again right before it is cleaned.
 A log is kept in `~/Library/Application Support/Tamarind/history.jsonl`.

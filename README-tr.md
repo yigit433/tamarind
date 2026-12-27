@@ -23,8 +23,10 @@ Karanlık mod ve çöpü boşaltma Otomasyon, klavye temizliği Erişilebilirlik
 ## Temizlik
 
 - **Önbellekler** (npm, Bun, Cargo, Go, Homebrew, Xcode ve diğerleri) kalıcı olarak silinir; araçlar onları yeniden oluşturur.
-- **Projeler** (`node_modules`, `target`, `.next`, `dist`, `.venv`, `Pods`) Çöp Sepeti'ne taşınır ve yalnızca senin eklediğin klasörlerde aranır.
+- **Projeler** (`node_modules`, `target`, `.next`, `dist`, `.venv`, `Pods`) Çöp Sepeti'ne taşınır ve yalnızca senin eklediğin klasörlerde aranır. Bir filtre, 90 gündür dokunulmayanları gösterir.
 - **Docker** derleme önbelleği, kullanılmayan imajlar ve durmuş konteynerler yerel Docker üzerinden silinir. Volume'lara hiç dokunulmaz.
+
+Boş alan seçtiğin sınırın altına inince bir bildirim ne kadar yer açılabileceğini söyler. Bunun için Tamarind'in açık olması gerekir; Ayarlar'dan girişte açılmasını sağlayabilirsin.
 
 Her öğe hem plan yapılırken hem de temizlenmeden hemen önce güvenlik kurallarından geçer.
 Yapılan temizlikler `~/Library/Application Support/Tamarind/history.jsonl` dosyasına kaydedilir.
