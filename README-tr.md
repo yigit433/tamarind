@@ -6,7 +6,11 @@
 
 Geliştirici önbelleklerini, proje klasörlerini ve Docker kalıntılarını temizleyen bir macOS uygulaması. Hızlı sistem kontrolleri de var; anahtarlara menü çubuğundan da ulaşılır.
 
-Henüz indirilebilir, imzalı bir sürüm yok; [Geliştirme](#geliştirme) bölümündeki gibi kaynaktan derleyebilirsin.
+## Kurulum
+
+[Son sürümden](https://github.com/yigit433/tamarind/releases/latest) zip dosyasını indir, aç ve Tamarind'i Uygulamalar klasörüne taşı. macOS 14 veya üstü gerekir; Apple silicon ve Intel Mac'lerde çalışır.
+
+Tamarind, Apple'ın noter onayından geçmedi. İlk açılışta macOS uygulamayı engeller: Sistem Ayarları → Gizlilik ve Güvenlik bölümünde **Yine de Aç**'ı seç. Sonraki sürümler uygulamanın içinden kurulur.
 
 ## Kontroller
 
@@ -39,17 +43,21 @@ Temizliği güvenle denemek için, uygulamanın Debug derlemeleri `TAMARIND_HOME
 
 ## Sürüm yayınlama
 
-Bir kez yapılacaklar:
-
-1. **Developer ID Application** sertifikası oluştur.
-2. `xcrun notarytool store-credentials tamarind` komutunu çalıştır.
-3. Sparkle'ın `generate_keys` aracını çalıştır, açık anahtarı `App/Config/Tamarind.xcconfig` dosyasına yaz ve özel anahtarı yedekle.
-
-Her sürümde `App/Config/Tamarind.xcconfig` içindeki iki sürüm numarasını da artır, sonra:
+Bir kez, güncellemelerin doğrulandığı anahtarı oluştur, ekrana yazılan açık anahtarı `App/Config/Tamarind.xcconfig` dosyasına koy ve özel anahtarı yedekle:
 
 ```bash
-TEAM_ID=ABCDE12345 NOTARY_PROFILE=tamarind scripts/release.sh
+generate_keys --account tamarind-updates
 ```
+
+`generate_keys`, Sparkle'ın `bin` klasöründedir. Özel anahtar kaybolursa bir daha güncelleme yayınlanamaz.
+
+Her sürümde `App/Config/Tamarind.xcconfig` içindeki iki sürüm numarasını da artır, sonra derle ve `build/release/SÜRÜM` klasörünü `vSÜRÜM` adlı GitHub sürümü olarak yayınla:
+
+```bash
+scripts/release.sh
+```
+
+Bu, Apple Development sertifikasıyla imzalar. Developer ID sertifikan ve kayıtlı bir noter profilin varsa `NOTARY_PROFILE=tamarind scripts/release.sh` noter onayını da alır.
 
 ## Lisans
 

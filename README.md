@@ -6,7 +6,11 @@
 
 A macOS app that cleans developer caches, project folders and Docker leftovers, with quick system controls that are also in the menu bar.
 
-There is no signed release to download yet; build it from source as described under [Development](#development).
+## Install
+
+Download the zip from the [latest release](https://github.com/yigit433/tamarind/releases/latest), open it and move Tamarind to Applications. It needs macOS 14 or later and runs on Apple silicon and Intel.
+
+Tamarind is not notarized by Apple. The first time you open it, macOS blocks it: go to System Settings → Privacy & Security and choose **Open Anyway**. Later versions install from inside the app.
 
 ## Controls
 
@@ -39,17 +43,21 @@ Debug builds of the app use the folder in `TAMARIND_HOME` instead of your home, 
 
 ## Release
 
-Once:
-
-1. Create a **Developer ID Application** certificate.
-2. Run `xcrun notarytool store-credentials tamarind`.
-3. Run Sparkle's `generate_keys`, put the public key in `App/Config/Tamarind.xcconfig`, and back up the private key.
-
-For every release, raise both versions in `App/Config/Tamarind.xcconfig`, then:
+Once, create the key that updates are verified with, put the printed public key in `App/Config/Tamarind.xcconfig`, and back up the private key:
 
 ```bash
-TEAM_ID=ABCDE12345 NOTARY_PROFILE=tamarind scripts/release.sh
+generate_keys --account tamarind-updates
 ```
+
+`generate_keys` is in Sparkle's `bin` folder. Without the private key, no further updates can be released.
+
+For every release, raise both versions in `App/Config/Tamarind.xcconfig`, then build it and publish `build/release/VERSION` as the GitHub release `vVERSION`:
+
+```bash
+scripts/release.sh
+```
+
+This signs with an Apple Development certificate. With a Developer ID certificate and a saved notary profile, `NOTARY_PROFILE=tamarind scripts/release.sh` also notarizes.
 
 ## License
 
