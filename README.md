@@ -1,3 +1,5 @@
+![Tamarind: clean developer caches, projects and Docker, and control your Mac from the menu bar](docs/banner.png)
+
 # Tamarind
 
 A macOS app that cleans developer caches, project folders and Docker leftovers, with quick system controls that are also in the menu bar.
