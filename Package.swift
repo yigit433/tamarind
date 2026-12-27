@@ -7,9 +7,11 @@ let package = Package(
     products: [
         .library(name: "TamarindCore", targets: ["TamarindCore"]),
         .library(name: "TamarindSystem", targets: ["TamarindSystem"]),
+        .library(name: "TamarindCleaners", targets: ["TamarindCleaners"]),
     ],
     targets: [
         .target(name: "TamarindCore"),
         .target(name: "TamarindSystem", dependencies: ["TamarindCore"]),
+        .target(name: "TamarindCleaners", dependencies: ["TamarindCore"]),
     ]
 )
