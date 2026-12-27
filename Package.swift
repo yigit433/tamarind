@@ -9,11 +9,16 @@ let package = Package(
         .library(name: "TamarindSystem", targets: ["TamarindSystem"]),
         .library(name: "TamarindCleaners", targets: ["TamarindCleaners"]),
         .library(name: "TamarindApp", targets: ["TamarindApp"]),
+        .executable(name: "tamarind-scan", targets: ["tamarind-scan"]),
     ],
     targets: [
         .target(name: "TamarindCore"),
         .target(name: "TamarindSystem", dependencies: ["TamarindCore"]),
         .target(name: "TamarindCleaners", dependencies: ["TamarindCore"]),
         .target(name: "TamarindApp", dependencies: ["TamarindCore", "TamarindSystem", "TamarindCleaners"]),
+        .executableTarget(
+            name: "tamarind-scan",
+            dependencies: ["TamarindApp", "TamarindCleaners", "TamarindCore"]
+        ),
     ]
 )
