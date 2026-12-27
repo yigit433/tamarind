@@ -1,10 +1,10 @@
 PRODUCT_BUNDLE_IDENTIFIER = com.yigit433.tamarind
-MARKETING_VERSION = 1.1.0
+MARKETING_VERSION = 0.1.0
 // Sparkle compares this number: raise it with every release.
-CURRENT_PROJECT_VERSION = 2
+CURRENT_PROJECT_VERSION = 1
 
-// Printed by Sparkle's generate_keys. While empty, updates are switched off.
-SPARKLE_PUBLIC_KEY =
+// Printed by Sparkle's generate_keys. Its private half is in the Keychain.
+SPARKLE_PUBLIC_KEY = O93iO0zS97ahAu+yN4733G0up6jBbkJddOctcs65ejI=
 
 // macOS ties Accessibility and Automation access to the signature. An ad hoc one changes with every
 // build, so Local.xcconfig (not in git) can name a real certificate and team for Debug builds.
