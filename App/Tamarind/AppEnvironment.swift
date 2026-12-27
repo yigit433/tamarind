@@ -6,15 +6,17 @@ import TamarindSystem
 enum AppEnvironment {
     @MainActor
     static func makeSession() -> CleanupSession {
-        let tools = tools
-        return CleanupSession(
-            service: LocalCleanupService(
-                environment: tools, path: ProcessInfo.processInfo.environment["PATH"]),
-            folderStore: UserDefaultsProjectFolderStore(defaults: .standard),
-            freeBytes: {
-                let values = try? tools.home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-                return values?.volumeAvailableCapacityForImportantUsage
-            }
+        CleanupSession(service: makeService(), folderStore: makeFolderStore(), freeBytes: freeBytes)
+    }
+
+    @MainActor
+    static func makeDiskSpaceMonitor() -> DiskSpaceMonitor {
+        DiskSpaceMonitor(
+            service: makeService(),
+            folderStore: makeFolderStore(),
+            store: UserDefaultsDiskWarningStore(defaults: .standard),
+            notifier: DiskWarningNotifier(),
+            freeBytes: freeBytes
         )
     }
 
@@ -33,6 +35,22 @@ enum AppEnvironment {
             actions: LocalSystemActions(),
             inputLock: LocalInputLock()
         )
+    }
+
+    private static func makeService() -> any CleanupServicing {
+        LocalCleanupService(environment: tools, path: ProcessInfo.processInfo.environment["PATH"])
+    }
+
+    @MainActor
+    private static func makeFolderStore() -> any ProjectFolderStoring {
+        UserDefaultsProjectFolderStore(defaults: .standard)
+    }
+
+    private static func freeBytes() -> Int64? {
+        // A fresh URL, because URLs keep the values they have read.
+        let home = URL(filePath: tools.home.path(percentEncoded: false), directoryHint: .isDirectory)
+        return try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+            .volumeAvailableCapacityForImportantUsage
     }
 
     private static var tools: ToolEnvironment {

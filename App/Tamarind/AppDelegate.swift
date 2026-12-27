@@ -4,9 +4,11 @@ import TamarindApp
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var session: CleanupSession?
+    var diskSpace: DiskSpaceMonitor?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if Self.isOpenedAtLogin { MainWindow.close() }
+        diskSpace?.start()
     }
 
     /// Whether macOS opened the app as a login item, when only the menu bar icon should appear.

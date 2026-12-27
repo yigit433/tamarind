@@ -3,6 +3,7 @@ import TamarindApp
 
 struct SettingsView: View {
     let session: CleanupSession
+    @Bindable var diskSpace: DiskSpaceMonitor
     let launchAtLogin: LaunchAtLogin
     @Bindable var updater: Updater
     @State private var isPickingFolder = false
@@ -19,6 +20,17 @@ struct SettingsView: View {
                     Text(verbatim: message).font(.callout).foregroundStyle(.red)
                 }
                 Toggle("Show in menu bar", isOn: $showsMenuBarIcon)
+            }
+
+            Section("Disk space") {
+                Toggle("Warn when space is low", isOn: $diskSpace.isEnabled)
+                Picker("Warn below", selection: $diskSpace.threshold) {
+                    ForEach(DiskSpaceMonitor.thresholds, id: \.self) { Text(verbatim: $0.sizeText).tag($0) }
+                }
+                .disabled(!diskSpace.isEnabled)
+                if diskSpace.isEnabled, !diskSpace.isPermitted {
+                    settingsHint("Notifications are off for Tamarind.", pane: .notifications)
+                }
             }
 
             Section("Project folders") {
@@ -43,11 +55,13 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 460)
-        .frame(minHeight: 300)
+        .frame(minHeight: 420)
         .onAppear(perform: launchAtLogin.refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             launchAtLogin.refresh()
+            Task { await diskSpace.refreshPermission() }
         }
+        .task(id: diskSpace.isEnabled) { await diskSpace.refreshPermission() }
         .fileImporter(
             isPresented: $isPickingFolder, allowedContentTypes: [.folder], allowsMultipleSelection: true
         ) { result in
@@ -66,6 +80,7 @@ struct SettingsView: View {
 
 private enum SettingsPane: String {
     case loginItems = "com.apple.LoginItems-Settings.extension"
+    case notifications = "com.apple.Notifications-Settings.extension"
 
     var url: URL { URL(string: "x-apple.systempreferences:\(rawValue)")! }
 }

@@ -7,6 +7,7 @@ struct TamarindMain: App {
     @AppStorage(PreferenceKey.showsMenuBarIcon) private var showsMenuBarIcon = true
     @State private var session: CleanupSession
     @State private var controls: ControlPanel
+    @State private var diskSpace: DiskSpaceMonitor
     @State private var launchAtLogin = AppEnvironment.makeLaunchAtLogin()
     @State private var updater = Updater()
     private let lockOverlay: LockOverlay
@@ -14,10 +15,13 @@ struct TamarindMain: App {
     init() {
         let session = AppEnvironment.makeSession()
         let controls = AppEnvironment.makeControls()
+        let diskSpace = AppEnvironment.makeDiskSpaceMonitor()
         _session = State(initialValue: session)
         _controls = State(initialValue: controls)
+        _diskSpace = State(initialValue: diskSpace)
         lockOverlay = LockOverlay(controls: controls)
         appDelegate.session = session
+        appDelegate.diskSpace = diskSpace
     }
 
     var body: some Scene {
@@ -40,7 +44,7 @@ struct TamarindMain: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(session: session, launchAtLogin: launchAtLogin, updater: updater)
+            SettingsView(session: session, diskSpace: diskSpace, launchAtLogin: launchAtLogin, updater: updater)
         }
     }
 }

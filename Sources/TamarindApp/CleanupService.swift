@@ -6,6 +6,11 @@ import TamarindSystem
 public struct CleanupOverview: Sendable, Equatable {
     public let report: ScanReport
     public let plan: CleanupPlan
+
+    public init(report: ScanReport, plan: CleanupPlan) {
+        self.report = report
+        self.plan = plan
+    }
 }
 
 public protocol CleanupServicing: Sendable {
